@@ -20,15 +20,14 @@ part1(Input, Result) :-
         NewCount is OldCount+1,
         nb_setarg(Num, CountsArray, NewCount)
     )),
-    CountsArray =.. [array|CountsList],
     findall(Count-Value, (
         between(1, 1000, Value),
         arg(Value, CountsArray, Count)
     ), MappedCounts),
 
     sort(1, @>=, MappedCounts, SortedCounts),
-    maplist(dropCount, SortedCounts, SortedValues),
-    productFirst(SortedValues, 3, Result).
+    maplist(drop_count, SortedCounts, SortedValues),
+    product_first(SortedValues, 3, Result).
 
 part2(Input, Result) :-
     split_string(Input, "\n", "\n", InputSplit),
@@ -40,28 +39,27 @@ part2(Input, Result) :-
         NewCount is OldCount+1,
         nb_setarg(Num, CountsArray, NewCount)
     )),
-    CountsArray =.. [array|CountsList],
     findall(Count-Value, (
         between(1, 1000, Value),
         arg(Value, CountsArray, Count)
     ), MappedCounts),
-    withoutZeros(MappedCounts, FilteredCounts),
+    without_zeros(MappedCounts, FilteredCounts),
 
     keysort(FilteredCounts, SortedCounts),
-    maplist(dropCount, SortedCounts, SortedValues),
-    productFirst(SortedValues, 3, Result).
+    maplist(drop_count, SortedCounts, SortedValues),
+    product_first(SortedValues, 3, Result).
 
-dropCount(A-B,B).
+drop_count(A-B,B).
 
-productFirst(A, 0, 1) :- !.
-productFirst([X|Rest], Length, Result) :-
+product_first(A, 0, 1) :- !.
+product_first([X|Rest], Length, Result) :-
     Length > 0,
     RestLength is Length-1,
-    productFirst(Rest, RestLength, RestResult),
+    product_first(Rest, RestLength, RestResult),
     Result is X*RestResult.
 
-withoutZeros([], []) :- !.
-withoutZeros([0-_|Rest], Result) :-
-    withoutZeros(Rest, Result), !.
-withoutZeros([X|Rest],[X|Result]) :-
-    withoutZeros(Rest, Result).
+without_zeros([], []) :- !.
+without_zeros([0-_|Rest], Result) :- !,
+    without_zeros(Rest, Result).
+without_zeros([X|Rest],[X|Result]) :-
+    without_zeros(Rest, Result).
