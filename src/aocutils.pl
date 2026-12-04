@@ -1,8 +1,9 @@
 :- module(aocutils, [
-    zero_list/2
+    repeat/3
 ]).
 
-zero_list([], 0) :- !.
-zero_list([0|Rest], Length) :-
-    RestLength is Length-1,
-    zero_list(Rest, RestLength).
+repeat(_, 0, []).
+repeat(El, N, [El|Rest]) :-
+    N > 0,
+    RestLen is N-1,
+    repeat(El, RestLen, Rest).

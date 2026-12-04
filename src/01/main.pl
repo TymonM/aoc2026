@@ -13,7 +13,7 @@ main :-
 part1(Input, Result) :-
     split_string(Input, "\n", "\n", InputSplit),
     maplist(number_string, Nums, InputSplit),
-    zero_list(Counts, 1000),
+    repeat(0, 1000, Counts),
     CountsArray =.. [array|Counts],
     forall(member(Num, Nums), (
         arg(Num, CountsArray, OldCount),
@@ -32,7 +32,7 @@ part1(Input, Result) :-
 part2(Input, Result) :-
     split_string(Input, "\n", "\n", InputSplit),
     maplist(number_string, Nums, InputSplit),
-    zero_list(Counts, 1000),
+    repeat(0, 1000, Counts),
     CountsArray =.. [array|Counts],
     forall(member(Num, Nums), (
         arg(Num, CountsArray, OldCount),

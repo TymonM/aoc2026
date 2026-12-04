@@ -6,9 +6,9 @@ main :-
     current_prolog_flag(argv, [File]),
     read_file_to_string(File, Input, []),
     part1(Input, Part1Result),
-    % part2(Part2Result),
-    writeln(Part1Result).
-    % writeln(Part2Result).
+    writeln(Part1Result),
+    part2(Input, Part2Result),
+    writeln(Part2Result).
 
 part1(Input, Result) :-
     split_string(Input, "\n", "\n", InputLines),
@@ -18,16 +18,27 @@ part1(Input, Result) :-
     maplist(length, ValidTemplates, TemplateLengths),
     sumlist(TemplateLengths, Result).
 
+part2(Input, Result) :-
+    split_string(Input, "\n", "\n", InputLines),
+    atomics_to_string(InputLines, ConcatInput),
+    part1(ConcatInput, Result).
+
 wrap_barcode(Chars, barcode(Chars)).
 
 shortest_template(Barcode, Template) :- 
     % find templates of any length, n^2
-    Template = [_|_],
+    between(1, inf, L),
+    repeat('?', L, Template),
     append(Template, Tail, TemplateDiffList),
     valid_template(Barcode, TemplateDiffList-Tail).
 
 valid_template(barcode([]), _).
 valid_template(barcode([X|RestBarcode]), [Y|RestTemplate]-TailTemplate) :-
     (X = Y ; X = '?'),
+    !,
     TailTemplate = [Y|NewTail],
+    valid_template(barcode(RestBarcode), RestTemplate-NewTail).
+valid_template(barcode([X|RestBarcode]), ['?'|RestTemplate]-TailTemplate) :-
+    % learn the character X from now on
+    TailTemplate = [X|NewTail],
     valid_template(barcode(RestBarcode), RestTemplate-NewTail).
