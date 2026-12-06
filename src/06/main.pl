@@ -17,8 +17,12 @@ part1(Result) :-
     length(AllNodes, NumNodes),
     SideLength is floor(sqrt(NumNodes)),
     CenterThreshold is SideLength-2,
+    findall(Corner, (
+        member(Corner, AllNodes),
+        is_corner(Corner)
+    ), Corners),
     member(Result, AllNodes),
-    unreachable(Result, CenterThreshold).
+    unreachable(Result, Corners, CenterThreshold).
 
 build_adj(Input) :-
     split_string(Input, "\n", "\n", InputLines),
@@ -39,11 +43,12 @@ is_corner(Node) :-
     length(Neighbours, Degree),
     Degree = 2.
 
-:- table unreachable/2.
-unreachable(Node, 0) :- \+ is_corner(Node).
-unreachable(Node, Steps) :- 
+:- table unreachable/3.
+unreachable(Node, Sources, 0) :-
+    \+ member(Node, Sources).
+unreachable(Node, Sources, Steps) :- 
     Steps > 0,
     neighbours(Node, Neighbours),
     NeighboursAndSelf = [Node|Neighbours],
     NewSteps is Steps - 1,
-    forall(member(Other, NeighboursAndSelf), unreachable(Other, NewSteps)).
+    forall(member(Other, NeighboursAndSelf), unreachable(Other, Sources, NewSteps)).
